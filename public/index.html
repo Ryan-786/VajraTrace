@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VajraTrace | AI-Powered EASM &amp; 3rd-Party Supply Chain Intelligence</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    /* ---------- Base ---------- */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .au-purple { background-color: #4B1D6B; }
+    .au-purple-text { color: #4B1D6B; }
+    .au-orange { background-color: #F36F21; }
+    .au-orange-text { color: #F36F21; }
+    #blastGraph { height: 420px; width: 100%; background: #ffffff; border-radius: 0.75rem; }
+    .tab-btn.active { background-color: #4B1D6B; color: #ffffff; border-color: #4B1D6B; }
+
+    @keyframes vt-spin { to { transform: rotate(360deg); } }
+    @keyframes vt-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(1.7); } }
+    @keyframes vt-scan { 0% { background-position: 0 0; } 100% { background-position: 200% 0; } }
+
+    @media print {
+      .no-print { display: none !important; }
+      .tab-panel { display: block !important; page-break-inside: avoid; margin-bottom: 1.5rem; }
+      body { background: #ffffff; }
+      #blastGraph { height: 280px; }
+      .cy-header { background: #ffffff !important; border-bottom: 1px solid #cbd5e1; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .logo-badge { background: #ffffff; border-radius: 10px; padding: 3px; border: 1px solid #e2e8f0; }
+    }
+
+    /* ---------- Clean Light Enterprise Theme (screen only) ---------- */
+    @media screen {
+      body.light-theme {
+        color: #1e293b;
+        background-color: #f8fafc;
+        background-image:
+          radial-gradient(1200px 520px at 75% -12%, rgba(75, 29, 107, .06), transparent 60%),
+          radial-gradient(900px 520px at 0% 0%, rgba(14, 165, 233, .07), transparent 55%),
+          linear-gradient(rgba(148, 163, 184, .11) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148, 163, 184, .11) 1px, transparent 1px);
+        background-size: auto, auto, 40px 40px, 40px 40px;
+        background-attachment: fixed;
+      }
+      .light-theme .au-purple { background: linear-gradient(135deg, #4B1D6B, #6b21a8); color: #fff; }
+      .light-theme .au-purple-text { color: #4B1D6B; }
+      .light-theme .au-orange-text { color: #ea580c; }
+      .light-theme #blastGraph { background: #ffffff; border-color: #e2e8f0 !important; }
+      .light-theme .tab-btn.active {
+        background: linear-gradient(135deg, #4B1D6B, #6b21a8) !important;
+        color: #ffffff !important;
+        border-color: #4B1D6B !important;
+        box-shadow: 0 4px 12px rgba(75, 29, 107, .22);
+      }
+
+      /* Header */
+      .cy-header {
+        position: sticky; top: 0; z-index: 50;
+        background: rgba(255, 255, 255, .94);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+      }
+      .cy-header::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+        background: linear-gradient(90deg, transparent, #4B1D6B, #F36F21, transparent);
+        background-size: 200% 100%; animation: vt-scan 6s linear infinite;
+      }
+      .logo-badge {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 5px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 8px rgba(75, 29, 107, .12);
+      }
+      .grad-text {
+        background: linear-gradient(90deg, #4B1D6B, #7e22ce 55%, #ea580c);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .btn-ghost {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        transition: all .15s;
+        white-space: nowrap;
+      }
+      .btn-ghost:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+      }
+      .btn-cta {
+        background: linear-gradient(135deg, #F36F21, #ea580c);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(243, 111, 33, .25);
+        transition: all .15s;
+        white-space: nowrap;
+      }
+      .btn-cta:hover { filter: brightness(1.06); }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 1px solid #e2e8f0;
+        background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 68%, #fff7ed 100%);
+        box-shadow: 0 4px 20px rgba(15, 23, 42, .04);
+      }
+      .hero::before {
+        content: ''; position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(520px 220px at 88% 50%, rgba(75, 29, 107, .07), transparent 70%);
+      }
+      .chip {
+        display: inline-flex; align-items: center; gap: .4rem;
+        padding: .25rem .7rem; border-radius: 999px;
+        font-size: 11px; font-weight: 600; letter-spacing: .04em;
+        border: 1px solid #ddd6fe;
+        background: #f5f3ff;
+        color: #5b21b6;
+      }
+      .dot {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 6px rgba(16, 185, 129, .6);
+        animation: vt-pulse 1.8s infinite;
+      }
+      .radar {
+        position: relative; width: 128px; height: 128px; border-radius: 50%; flex-shrink: 0;
+        border: 1px solid rgba(75, 29, 107, .28);
+        background:
+          radial-gradient(circle, transparent 0 28%, rgba(75, 29, 107, .14) 28.5% 29.5%, transparent 30% 58%, rgba(75, 29, 107, .14) 58.5% 59.5%, transparent 60%),
+          linear-gradient(rgba(75, 29, 107, .12), rgba(75, 29, 107, .12)) center / 1px 100% no-repeat,
+          linear-gradient(rgba(75, 29, 107, .12), rgba(75, 29, 107, .12)) center / 100% 1px no-repeat,
+          rgba(255, 255, 255, .9);
+        box-shadow: inset 0 0 18px rgba(75, 29, 107, .06);
+      }
+      .radar::after {
+        content: ''; position: absolute; inset: 0; border-radius: 50%;
+        background: conic-gradient(from 0deg, rgba(107, 33, 168, .28), rgba(107, 33, 168, 0) 38%);
+        animation: vt-spin 3.2s linear infinite;
+      }
+      .blip {
+        position: absolute; width: 7px; height: 7px; border-radius: 50%;
+        background: #F36F21; box-shadow: 0 0 8px rgba(243, 111, 33, .6);
+        animation: vt-pulse 2.2s infinite; z-index: 2;
+      }
+      .blip.b1 { top: 26%; left: 62%; }
+      .blip.b2 { top: 64%; left: 30%; animation-delay: .7s; }
+      .blip.b3 { top: 48%; left: 74%; background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, .6); animation-delay: 1.3s; }
+
+      /* Panels and KPI cards */
+      .panel {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: .9rem;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, .03);
+      }
+      .kpi {
+        position: relative;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-top: 3px solid var(--accent, #4B1D6B);
+        border-radius: .9rem;
+        padding: 1.15rem;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, .03);
+        min-width: 0;
+      }
+      .kpi-label {
+        display: flex; align-items: center; gap: .45rem;
+        font-size: 11px; font-weight: 700; letter-spacing: .06em;
+        text-transform: uppercase; color: #64748b;
+      }
+      .kpi-label svg { color: var(--accent, #4B1D6B); flex-shrink: 0; }
+      .score-ring {
+        --p: 0; --c: #0284c7;
+        position: relative; width: 78px; height: 78px; border-radius: 50%; flex-shrink: 0;
+        display: grid; place-items: center;
+        background: conic-gradient(var(--c) calc(var(--p) * 1%), #e2e8f0 0);
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .score-ring::before {
+        content: ''; position: absolute; inset: 6px; border-radius: 50%;
+        background: #ffffff;
+      }
+      .score-ring span {
+        position: relative; font-size: 13px; font-weight: 800; color: #0f172a;
+      }
+
+      /* Form controls & Scrollbar */
+      .light-theme input, .light-theme textarea { color: #0f172a; }
+      .light-theme input::placeholder, .light-theme textarea::placeholder { color: #94a3b8; }
+      .prompt { color: #4B1D6B; font-weight: 600; }
+      .light-theme ::-webkit-scrollbar { width: 8px; height: 8px; }
+      .light-theme ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+      .light-theme ::-webkit-scrollbar-track { background: #f1f5f9; }
+      .light-theme code { color: #6b21a8; }
+    }
+  </style>
+</head>
+<body class="light-theme text-slate-800">
+
+  <!-- Top Navbar -->
+  <header class="cy-header text-slate-800">
+    <div class="max-w-7xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="logo-badge"><img src="logo.png" alt="VajraTrace logo" class="w-11 h-11 object-contain" /></div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight flex items-center gap-2.5">
+            <span class="grad-text">VajraTrace</span>
+            <span class="mono text-[10px] font-semibold px-2 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-800">UC4 • AI EASM</span>
+          </h1>
+          <p class="text-xs text-slate-500 mt-0.5">Attack Surface, Vulnerability &amp; 3rd-Party Supply Chain Intelligence • Team Zerythron Hack's</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 no-print">
+        <button id="webhookToggleBtn" onclick="toggleWebhookPanel()" class="btn-ghost px-3.5 py-2 text-xs font-semibold rounded-lg">
+          SOC Webhooks <span id="webhookStatusDot" class="ml-1 inline-block w-2 h-2 rounded-full bg-slate-400"></span>
+        </button>
+        <button id="exportJsonBtn" class="btn-ghost px-3.5 py-2 text-xs font-semibold rounded-lg">Export JSON Evidence</button>
+        <button id="exportPdfBtn" class="btn-cta px-4 py-2 text-xs font-semibold rounded-lg">One-Click Audit Pack (PDF)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-5 py-6 space-y-6">
+
+    <!-- Hero -->
+    <section class="hero p-6 sm:p-7 no-print">
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-3xl space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <span class="chip"><span class="dot"></span>SYSTEM ONLINE</span>
+            <span class="chip">PASSIVE-FIRST • LOW-INTRUSION</span>
+            <span class="chip">SCOPE-GATED</span>
+            <span class="chip">4 PASSIVE SOURCES</span>
+            <span class="chip">EVIDENCE + CONFIDENCE</span>
+            <span class="chip">GROUNDED AI</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            See your bank the way an <span class="grad-text">attacker</span> does.
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed max-w-2xl">
+            Continuous discovery of exposed assets, APIs, vulnerabilities and third-party supply-chain paths. Every finding is backed by evidence, a confidence score and a clear next step.
+          </p>
+        </div>
+        <div class="flex items-center gap-6 shrink-0">
+          <div class="mono text-xs text-slate-600 space-y-1.5 hidden sm:block bg-white/90 px-4 py-3 rounded-xl border border-slate-200 shadow-xs">
+            <div><span class="prompt">&gt;</span> scope gate: <span class="text-emerald-700 font-semibold">enforced</span></div>
+            <div><span class="prompt">&gt;</span> mode: <span class="text-purple-700 font-semibold">passive recon</span></div>
+            <div><span class="prompt">&gt;</span> ai layer: <span class="text-orange-600 font-semibold">grounded</span></div>
+          </div>
+          <div class="radar" aria-hidden="true"><i class="blip b1"></i><i class="blip b2"></i><i class="blip b3"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Control & Safe Scope Bar -->
+    <section class="panel p-5 sm:p-6 space-y-4 no-print">
+      <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+        <div class="flex-1 min-w-0">
+          <label for="domainInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+            Target Banking Domain (Safe Scope Gate Enforced)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2.5 items-stretch">
+            <input
+              id="domainInput"
+              type="text"
+              value="zerythron.in"
+              placeholder="zerythron.in"
+              class="mono flex-1 min-w-0 px-4 py-2.5 rounded-lg border border-slate-300 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-700 text-sm font-semibold text-slate-900"
+            />
+            <button id="scanBtn" class="px-5 py-2.5 rounded-lg au-purple text-white font-semibold text-sm hover:opacity-95 transition shadow-sm whitespace-nowrap shrink-0">
+              Run Passive Scan
+            </button>
+            <button id="autoScanBtn" class="px-4 py-2.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition whitespace-nowrap shrink-0">
+              Auto-Scan (30s): OFF
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Demo Presets -->
+        <div class="space-y-2 shrink-0">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Demo Controls</span>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="quickScan('localhost')" class="px-3 py-1.5 text-xs rounded-md bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 font-medium whitespace-nowrap">
+              Scan Mock Bank
+            </button>
+            <button onclick="quickScan('zerythron.in')" class="px-3 py-1.5 text-xs rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-medium whitespace-nowrap">
+              zerythron.in
+            </button>
+            <button onclick="quickScan('badssl.com')" class="px-3 py-1.5 text-xs rounded-md bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 font-medium whitespace-nowrap">
+              badssl.com
+            </button>
+            <button onclick="quickScan('google.com')" class="px-3 py-1.5 text-xs rounded-md bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 font-medium whitespace-nowrap">
+              Test Scope Block (403)
+            </button>
+            <button id="simulateDriftBtn" class="px-3 py-1.5 text-xs rounded-md bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 font-semibold whitespace-nowrap">
+              Inject Sandbox Drift: OFF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert Banner (403 Block / Status Messages) -->
+      <div id="alertBanner" class="hidden p-3.5 rounded-lg text-sm font-medium"></div>
+
+      <!-- Collapsible SOC / SIEM Webhook Alerts Drawer -->
+      <div id="webhookDrawer" class="hidden p-4 rounded-xl bg-slate-50 border border-purple-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold au-purple-text uppercase tracking-wider">SOC / SIEM Webhook Alerting &amp; Deduplication</h3>
+            <p class="text-[11px] text-slate-600">Auto-dispatches structured JSON alerts to Slack, Discord, MS Teams, or SIEM (with 10-min SHA-256 deduplication to prevent spam).</p>
+          </div>
+          <button onclick="toggleWebhookPanel()" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">Close ✕</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="webhookUrlInput"
+            type="url"
+            placeholder="https://webhook.site/your-id  OR  Slack / Discord / Teams Webhook URL"
+            class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-purple-700"
+          />
+          <button onclick="saveWebhookSettings()" class="px-4 py-2 rounded-lg au-purple text-white text-xs font-semibold hover:opacity-95 transition whitespace-nowrap">
+            Save Webhook
+          </button>
+          <button onclick="triggerTestWebhook()" class="px-4 py-2 rounded-lg au-orange text-white text-xs font-semibold hover:opacity-95 transition whitespace-nowrap">
+            Send Test Alert
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-700">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="webhookEnabledChk" type="checkbox" class="rounded text-purple-700" />
+            <span class="font-semibold">Enable Live Dispatch</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="webhookDriftChk" type="checkbox" checked class="rounded text-purple-700" />
+            <span>Alert on Drift</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="webhookCritChk" type="checkbox" checked class="rounded text-purple-700" />
+            <span>Alert on Critical Risk / CISA KEV</span>
+          </label>
+          <span id="webhookFeedback" class="text-[11px] font-semibold text-purple-800 ml-auto"></span>
+        </div>
+
+        <div class="border border-slate-200 rounded-lg bg-white overflow-hidden">
+          <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Recent SOC Alert Dispatch Log</span>
+            <button onclick="loadWebhookState()" class="text-[10px] font-semibold au-orange-text hover:underline">Refresh</button>
+          </div>
+          <div class="max-h-36 overflow-y-auto">
+            <table class="w-full text-left text-[11px]">
+              <tbody id="alertHistoryBody" class="divide-y divide-slate-100">
+                <tr><td class="py-2 px-3 text-slate-400">No SOC alerts dispatched yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Executive KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5">
+      <div class="kpi" style="--accent:#4B1D6B">
+        <p class="kpi-label">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>
+          Prioritised Risk Score
+        </p>
+        <div class="mt-3.5 flex items-center gap-3.5">
+          <div id="scoreRing" class="score-ring" style="--p:0;--c:#4B1D6B"><span id="metricScore" class="mono">--</span></div>
+          <div class="min-w-0">
+            <span id="metricSeverity" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-600">WAITING</span>
+            <p id="metricConfidence" class="text-xs text-slate-500 mt-2">Avg Confidence: --%</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi" style="--accent:#0284c7">
+        <p class="kpi-label">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+          Assets &amp; Shadow
+        </p>
+        <div class="mt-3.5 flex items-center justify-between gap-2">
+          <span id="metricAssets" class="mono text-3xl font-extrabold text-slate-900">--</span>
+          <span id="metricShadowBadge" class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded whitespace-nowrap">0 Shadow</span>
+        </div>
+        <p id="metricNonProdSub" class="text-xs text-slate-500 mt-2.5 truncate">0 exposed non-prod</p>
+      </div>
+
+      <div class="kpi" style="--accent:#7c3aed">
+        <p class="kpi-label">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>
+          API Inventory
+        </p>
+        <div class="mt-3.5 flex items-center justify-between gap-2">
+          <span id="metricApis" class="mono text-3xl font-extrabold text-slate-900">--</span>
+          <span id="metricShadowApis" class="text-xs font-bold text-purple-800 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded whitespace-nowrap">0 Shadow</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-2.5">REST • GraphQL • SOAP</p>
+      </div>
+
+      <div class="kpi" style="--accent:#F36F21">
+        <p class="kpi-label">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+          3rd-Party &amp; CVEs
+        </p>
+        <div class="mt-3.5 flex items-center justify-between gap-2">
+          <span id="metricVendors" class="mono text-xl font-extrabold text-slate-900 whitespace-nowrap">--</span>
+          <span id="metricCves" class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded whitespace-nowrap">0 CVEs</span>
+        </div>
+        <p id="metricPathsSub" class="text-xs text-slate-500 mt-2.5 truncate">0 supply-chain paths</p>
+      </div>
+
+      <div class="kpi" style="--accent:#059669">
+        <p class="kpi-label">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          Continuous Drift
+        </p>
+        <div class="mt-3.5 flex items-center justify-between gap-2">
+          <span id="metricDrift" class="text-lg font-extrabold text-slate-900 truncate">--</span>
+        </div>
+        <p id="metricDriftSub" class="text-xs text-slate-500 mt-2.5 truncate">Comparing prior snapshot</p>
+      </div>
+    </section>
+
+    <!-- Multi-Tab Navigation Bar -->
+    <nav class="panel p-2.5 flex flex-wrap gap-2 no-print" id="tabNav">
+      <button onclick="switchTab('tab-overview')" data-tab="tab-overview" class="tab-btn active px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+        Overview &amp; Graph
+      </button>
+      <button onclick="switchTab('tab-assets')" data-tab="tab-assets" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+        Assets &amp; Shadow <span id="badge-assets" class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px]">0</span>
+      </button>
+      <button onclick="switchTab('tab-apis')" data-tab="tab-apis" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+        API Inventory <span id="badge-apis" class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px]">0</span>
+      </button>
+      <button onclick="switchTab('tab-infra')" data-tab="tab-infra" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+        Tech &amp; Infra <span id="badge-tech" class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px]">0</span>
+      </button>
+      <button onclick="switchTab('tab-cves')" data-tab="tab-cves" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+        Vulnerabilities (CVEs) <span id="badge-cves" class="ml-1.5 px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[10px]">0</span>
+      </button>
+      <button onclick="switchTab('tab-vendors')" data-tab="tab-vendors" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+        3rd Parties &amp; Attack Paths <span id="badge-vendors" class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px]">0</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: OVERVIEW & GRAPH ==================== -->
+    <div id="tab-overview" class="tab-panel space-y-6">
+      <!-- Fix This First -->
+      <section class="panel p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold au-purple-text">Fix This First</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Top risks ranked by severity, exploitability, exposure, asset criticality, business importance and evidence confidence</p>
+          </div>
+          <span id="prioritySummary" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200">Run a scan</span>
+        </div>
+        <div id="priorityList" class="space-y-3"></div>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Interactive Graph -->
+        <div class="lg:col-span-2 panel p-5 sm:p-6 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h2 class="text-base font-bold au-purple-text">Digital Attack Surface &amp; Supply-Chain Graph</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Click any node to inspect attribution, confidence score &amp; evidence</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-medium">
+              <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900">◆ Root</span>
+              <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900">● Asset/API</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">● 3rd Party</span>
+              <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-900">● Shadow/Risky</span>
+              <span class="px-2 py-0.5 rounded bg-red-100 text-red-900">▲ CVE</span>
+            </div>
+          </div>
+          <div id="blastGraph" class="border border-slate-200"></div>
+          <div id="nodeInspector" class="mt-3.5 p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            Select a node in the graph above to view technical metadata and supporting evidence.
+          </div>
+        </div>
+
+        <!-- Drift & Security Posture -->
+        <div class="panel p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 class="text-base font-bold au-purple-text mb-2.5">Configuration &amp; Supply Chain Drift</h2>
+            <div id="driftPanel" class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-2">
+              Run a scan to capture baseline snapshot.
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-slate-700 mb-2.5">HTTP Security Headers, TLS &amp; Email Auth</h3>
+            <div id="tlsInfo" class="text-xs text-slate-600 mb-2.5"></div>
+            <div id="headersList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two-Stage Hybrid Risk & Audit Log -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="panel p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold au-purple-text">Two-Stage Hybrid Risk &amp; Grounded AI Triage</h2>
+            <span id="aiSourceBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200">
+              Evidence-Grounded
+            </span>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Stage 1: Prioritised Risk Breakdown (with Confidence)</h3>
+            <ul id="riskBreakdownList" class="space-y-1.5 text-xs"></ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/60 border border-purple-100 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider au-purple-text">Stage 2: Grounded Banking Impact &amp; Remediation</h3>
+            <p id="aiImpactText" class="text-xs text-slate-700 leading-relaxed">--</p>
+            <p id="aiAttributionText" class="hidden text-[11px] text-purple-900 bg-white/80 p-2 rounded border border-purple-200"></p>
+            <ol id="aiRemediationList" class="list-decimal list-inside space-y-1 text-xs font-medium text-slate-800"></ol>
+          </div>
+        </div>
+
+        <div class="panel p-5 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold au-purple-text">Safe Scope Gate Audit Trail</h2>
+              <p class="text-xs text-slate-500">Enforcement log of allowed &amp; HTTP 403 blocked scans</p>
+            </div>
+            <button onclick="loadAuditLogs()" class="text-xs font-semibold au-orange-text hover:underline no-print">Refresh</button>
+          </div>
+          <div class="overflow-y-auto max-h-72 border border-slate-200 rounded-lg">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3">Time</th>
+                  <th class="py-2 px-3">Domain</th>
+                  <th class="py-2 px-3">Decision</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: ASSETS & SHADOW ASSETS ==================== -->
+    <div id="tab-assets" class="tab-panel hidden space-y-4">
+      <section class="panel p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-bold au-purple-text">External Asset Attribution, Environment &amp; Shadow Asset Inventory</h2>
+              <span id="cmdbStatusBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">CMDB: Checking...</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Live attribution against editable CMDB baseline • Surfacing exposed UAT / QA / Dev / Sandbox environments</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="toggleCmdbPanel()" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-purple-50 text-purple-900 border border-purple-300 hover:bg-purple-100">
+              Manage CMDB Baseline
+            </button>
+            <button onclick="filterAssets('all')" id="filterAllAssets" class="px-3 py-1.5 text-xs font-semibold rounded-md au-purple text-white">All Assets</button>
+            <button onclick="filterAssets('shadow')" id="filterShadowAssets" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-amber-50 text-amber-800 border border-amber-300">Shadow &amp; Non-Prod Only</button>
+          </div>
+        </div>
+
+        <div id="cmdbDrawer" class="hidden mb-4 p-4 rounded-xl bg-purple-50/60 border border-purple-200 space-y-2.5 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold au-purple-text uppercase tracking-wider">Approved Organisational CMDB Baseline (<span id="cmdbDomainLabel">--</span>)</h3>
+              <p class="text-[11px] text-slate-600">Paste approved hostnames (one per line). Any discovered external host outside this baseline will be flagged as a Shadow Asset.</p>
+            </div>
+            <button onclick="toggleCmdbPanel()" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">Close ✕</button>
+          </div>
+          <textarea
+            id="cmdbHostsInput"
+            rows="4"
+            placeholder="e.g.&#10;netbanking.bank.in&#10;api.bank.in"
+            class="w-full p-2.5 rounded-lg border border-purple-200 bg-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-purple-700"
+          ></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">Saved persistently to <code class="font-mono">data/cmdb-baseline.json</code></span>
+            <button onclick="saveCmdbBaseline()" class="px-4 py-1.5 rounded-lg au-purple text-white text-xs font-semibold hover:opacity-95 transition">
+              Save CMDB Baseline &amp; Re-Scan
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">Hostname / Asset</th>
+                <th class="py-2.5 px-3">Environment</th>
+                <th class="py-2.5 px-3">Attribution</th>
+                <th class="py-2.5 px-3">Criticality</th>
+                <th class="py-2.5 px-3">Confidence</th>
+                <th class="py-2.5 px-3">Supporting Evidence</th>
+                <th class="py-2.5 px-3 no-print">CMDB Action</th>
+              </tr>
+            </thead>
+            <tbody id="assetsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 3: API INVENTORY ==================== -->
+    <div id="tab-apis" class="tab-panel hidden space-y-4">
+      <section class="panel p-5 sm:p-6">
+        <div class="mb-4">
+          <h2 class="text-base font-bold au-purple-text">Organisation-Wide API Inventory (REST, GraphQL &amp; SOAP)</h2>
+          <p class="text-xs text-slate-500">Passive API discovery, authentication posture, documentation status &amp; undocumented shadow API detection</p>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">Endpoint</th>
+                <th class="py-2.5 px-3">Protocol / Version</th>
+                <th class="py-2.5 px-3">Authentication</th>
+                <th class="py-2.5 px-3">Docs &amp; Exposure</th>
+                <th class="py-2.5 px-3">Confidence</th>
+                <th class="py-2.5 px-3">Supporting Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="apisTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 4: TECH STACK & INFRASTRUCTURE ==================== -->
+    <div id="tab-infra" class="tab-panel hidden space-y-5">
+      <section class="panel p-5 sm:p-6">
+        <div class="mb-4">
+          <h2 class="text-base font-bold au-purple-text">Passive Infrastructure, Cloud, DNS &amp; Edge Mapping</h2>
+          <p class="text-xs text-slate-500">IPs, ASN ownership, cloud hosting, CDN/WAF perimeter, authoritative DNS &amp; anti-spoofing posture</p>
+        </div>
+        <div id="infraGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
+        <div id="dnsRecordsBox" class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1.5 font-mono"></div>
+      </section>
+
+      <section class="panel p-5 sm:p-6">
+        <div class="mb-4">
+          <h2 class="text-base font-bold au-purple-text">Detected Technologies &amp; Versions</h2>
+          <p class="text-xs text-slate-500">Servers, frameworks, CMS, libraries, and cloud technologies with confidence scoring</p>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">Product / Technology</th>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3">Version</th>
+                <th class="py-2.5 px-3">Confidence</th>
+                <th class="py-2.5 px-3">Supporting Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="techTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 5: VULNERABILITIES (CVEs) ==================== -->
+    <div id="tab-cves" class="tab-panel hidden space-y-4">
+      <section class="panel p-5 sm:p-6">
+        <div class="mb-4">
+          <h2 class="text-base font-bold au-purple-text">CVE Intelligence: CVSS, Live EPSS, CISA KEV &amp; AI Applicability Analysis</h2>
+          <p class="text-xs text-slate-500">Exploitability enrichment via FIRST.org EPSS + CISA KEV catalog, checked against the site's own code and verified by Gemini AI to reduce false positives</p>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">CVE ID</th>
+                <th class="py-2.5 px-3">Affected Tech</th>
+                <th class="py-2.5 px-3">CVSS / Live EPSS / KEV</th>
+                <th class="py-2.5 px-3">AI Applicability Verdict</th>
+                <th class="py-2.5 px-3">Confidence</th>
+                <th class="py-2.5 px-3">Evidence &amp; AI Reasoning</th>
+              </tr>
+            </thead>
+            <tbody id="cvesTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 6: THIRD PARTIES & ATTACK PATHS ==================== -->
+    <div id="tab-vendors" class="tab-panel hidden space-y-5">
+      <section class="panel p-5 sm:p-6">
+        <div class="mb-4">
+          <h2 class="text-base font-bold au-purple-text">Supply-Chain Attack Path Analysis</h2>
+          <p class="text-xs text-slate-500">End-to-end blast radius tracing from third-party dependencies to banking assets &amp; customer impact</p>
+        </div>
+        <div id="attackPathsContainer" class="space-y-3"></div>
+      </section>
+
+      <section class="panel p-5 sm:p-6">
+        <div class="mb-4">
+          <h2 class="text-base font-bold au-purple-text">Third-Party Vendor &amp; Dependency Ecosystem</h2>
+          <p class="text-xs text-slate-500">Cloud, DNS, CDN, Email, SaaS, Payment Gateways &amp; Open-Source dependencies mapped passively</p>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">Vendor / Dependency</th>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3">Risk Level</th>
+                <th class="py-2.5 px-3">Confidence</th>
+                <th class="py-2.5 px-3">Supporting Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="vendorsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="no-print pt-4 pb-8 text-center text-[11px] text-slate-500">
+      <span class="mono font-semibold text-slate-700">VajraTrace</span> • Passive, evidence-backed external attack-surface intelligence • Team Zerythron Hack's
+    </footer>
+
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      try {
+        var score = document.getElementById('metricScore');
+        var ring = document.getElementById('scoreRing');
+        if (!score || !ring) return;
+        var update = function () {
+          var n = parseInt(score.textContent, 10);
+          if (isNaN(n)) return;
+          ring.style.setProperty('--p', Math.max(0, Math.min(100, n)));
+          ring.style.setProperty('--c', n >= 70 ? '#dc2626' : n >= 40 ? '#d97706' : '#059669');
+        };
+        new MutationObserver(update).observe(score, { childList: true, characterData: true, subtree: true });
+        update();
+      } catch (e) { /* cosmetic only */ }
+    })();
+  </script>
+</body>
+</html>

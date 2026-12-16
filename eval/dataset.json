@@ -1,0 +1,270 @@
+{
+  "rootDomain": "bank.in",
+  "note": "Hand-written benchmark scenarios (not real bank data). Labels are the intended ground truth. Edit or extend with hosts whose environment you know.",
+  "hosts": [
+    {
+      "hostname": "uat-loans.bank.in",
+      "label": "UAT",
+      "signals": {}
+    },
+    {
+      "hostname": "dev-api.bank.in",
+      "label": "Development",
+      "signals": {}
+    },
+    {
+      "hostname": "qa-portal.bank.in",
+      "label": "QA",
+      "signals": {}
+    },
+    {
+      "hostname": "sandbox-upi.bank.in",
+      "label": "Sandbox",
+      "signals": {}
+    },
+    {
+      "hostname": "staging.bank.in",
+      "label": "UAT",
+      "signals": {}
+    },
+    {
+      "hostname": "test-cards.bank.in",
+      "label": "Testing",
+      "signals": {}
+    },
+    {
+      "hostname": "sit-core.bank.in",
+      "label": "QA",
+      "signals": {}
+    },
+    {
+      "hostname": "preprod-gw.bank.in",
+      "label": "UAT",
+      "signals": {}
+    },
+    {
+      "hostname": "demo-onboarding.bank.in",
+      "label": "Testing",
+      "signals": {}
+    },
+    {
+      "hostname": "sbx-payments.bank.in",
+      "label": "Sandbox",
+      "signals": {}
+    },
+    {
+      "hostname": "upi-test.bank.in",
+      "label": "Testing",
+      "signals": {}
+    },
+    {
+      "hostname": "uat.bank.in",
+      "label": "UAT",
+      "signals": {}
+    },
+    {
+      "hostname": "devapi2.bank.in",
+      "label": "Development",
+      "signals": {}
+    },
+    {
+      "hostname": "mock-gateway.bank.in",
+      "label": "Sandbox",
+      "signals": {}
+    },
+    {
+      "hostname": "staging-api.bank.in",
+      "label": "UAT",
+      "signals": {
+        "pageTitle": "Swagger UI - Staging",
+        "httpStatus": "200"
+      }
+    },
+    {
+      "hostname": "netbanking.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Net Banking Login",
+        "loginForm": "present",
+        "server": "nginx"
+      }
+    },
+    {
+      "hostname": "www.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Home",
+        "httpStatus": "200"
+      }
+    },
+    {
+      "hostname": "api.bank.in",
+      "label": "Production",
+      "signals": {
+        "httpStatus": "401",
+        "server": "nginx"
+      }
+    },
+    {
+      "hostname": "cards.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Credit Cards"
+      }
+    },
+    {
+      "hostname": "loans.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Personal Loans"
+      }
+    },
+    {
+      "hostname": "pay.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Pay Bills",
+        "loginForm": "present"
+      }
+    },
+    {
+      "hostname": "acct.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "My Account",
+        "loginForm": "present"
+      }
+    },
+    {
+      "hostname": "status.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "System Status"
+      }
+    },
+    {
+      "hostname": "rewards.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Rewards Program"
+      }
+    },
+    {
+      "hostname": "x1.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Home Loan Calculator",
+        "httpStatus": "200"
+      }
+    },
+    {
+      "hostname": "contest.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Customer Contest"
+      }
+    },
+    {
+      "hostname": "latest-offers.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Latest Offers"
+      }
+    },
+    {
+      "hostname": "testimonials.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Customer Testimonials"
+      }
+    },
+    {
+      "hostname": "qa-help.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Questions and Answers - Help Center"
+      }
+    },
+    {
+      "hostname": "beta-rewards.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Rewards Beta Programme - Join Now"
+      }
+    },
+    {
+      "hostname": "dev-docs.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Public Developer Documentation",
+        "httpStatus": "200"
+      }
+    },
+    {
+      "hostname": "intranet.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Employee Intranet",
+        "loginForm": "present"
+      }
+    },
+    {
+      "hostname": "internal-tools.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Staff Tools (Production)",
+        "loginForm": "present"
+      }
+    },
+    {
+      "hostname": "oldportal.bank.in",
+      "label": "Production",
+      "signals": {
+        "pageTitle": "Customer Portal (Legacy)",
+        "loginForm": "present"
+      }
+    },
+    {
+      "hostname": "portal2.bank.in",
+      "label": "UAT",
+      "signals": {
+        "pageTitle": "UAT Login - Internal Testing Only",
+        "loginForm": "present"
+      }
+    },
+    {
+      "hostname": "new.bank.in",
+      "label": "Testing",
+      "signals": {
+        "pageTitle": "Staging build - do not use",
+        "heading": "Test environment"
+      }
+    },
+    {
+      "hostname": "m2.bank.in",
+      "label": "UAT",
+      "signals": {
+        "httpStatus": "302",
+        "redirectsTo": "https://uat-mobile.bank.in/login"
+      }
+    },
+    {
+      "hostname": "app3.bank.in",
+      "label": "Development",
+      "signals": {
+        "pageTitle": "Dev Dashboard",
+        "server": "Werkzeug/2.0.1 Python/3.8.5"
+      }
+    },
+    {
+      "hostname": "app4.bank.in",
+      "label": "Development",
+      "signals": {}
+    },
+    {
+      "hostname": "v2.bank.in",
+      "label": "UAT",
+      "signals": {}
+    }
+  ]
+}

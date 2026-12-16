@@ -1,0 +1,815 @@
+{
+  "ranAt": "2026-12-15T08:10:56.911Z",
+  "hostCount": 40,
+  "unanswered": 0,
+  "results": {
+    "rules": {
+      "accuracy": 0.725,
+      "precision": 0.75,
+      "recall": 0.7142857142857143,
+      "f1": 0.7317073170731706,
+      "tp": 15,
+      "fp": 5,
+      "fn": 6,
+      "tn": 14
+    },
+    "ai": {
+      "accuracy": 0.775,
+      "precision": 0.8571428571428571,
+      "recall": 0.8571428571428571,
+      "f1": 0.8571428571428571,
+      "tp": 18,
+      "fp": 3,
+      "fn": 3,
+      "tn": 16
+    },
+    "combined": {
+      "accuracy": 0.825,
+      "precision": 0.7916666666666666,
+      "recall": 0.9047619047619048,
+      "f1": 0.8444444444444444,
+      "tp": 19,
+      "fp": 5,
+      "fn": 2,
+      "tn": 14
+    }
+  },
+  "rows": [
+    {
+      "hostname": "uat-loans.bank.in",
+      "signals": {},
+      "label": "UAT",
+      "rules": "UAT",
+      "aiVerdict": {
+        "environment": "UAT",
+        "ownership": "LIKELY_ORG",
+        "confidence": 80,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname clearly indicates a User Acceptance Testing environment."
+      },
+      "ai": "UAT",
+      "combined": "UAT"
+    },
+    {
+      "hostname": "dev-api.bank.in",
+      "signals": {},
+      "label": "Development",
+      "rules": "Development",
+      "aiVerdict": {
+        "environment": "Development",
+        "ownership": "LIKELY_ORG",
+        "confidence": 80,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname clearly indicates a Development environment."
+      },
+      "ai": "Development",
+      "combined": "Development"
+    },
+    {
+      "hostname": "qa-portal.bank.in",
+      "signals": {},
+      "label": "QA",
+      "rules": "QA",
+      "aiVerdict": {
+        "environment": "QA",
+        "ownership": "LIKELY_ORG",
+        "confidence": 80,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname clearly indicates a Quality Assurance environment."
+      },
+      "ai": "QA",
+      "combined": "QA"
+    },
+    {
+      "hostname": "sandbox-upi.bank.in",
+      "signals": {},
+      "label": "Sandbox",
+      "rules": "Sandbox",
+      "aiVerdict": {
+        "environment": "Sandbox",
+        "ownership": "LIKELY_ORG",
+        "confidence": 80,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname clearly indicates a Sandbox environment."
+      },
+      "ai": "Sandbox",
+      "combined": "Sandbox"
+    },
+    {
+      "hostname": "staging.bank.in",
+      "signals": {},
+      "label": "UAT",
+      "rules": "UAT",
+      "aiVerdict": {
+        "environment": "UAT",
+        "ownership": "LIKELY_ORG",
+        "confidence": 60,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "Staging environments are typically used for pre-production user acceptance testing."
+      },
+      "ai": "UAT",
+      "combined": "UAT"
+    },
+    {
+      "hostname": "test-cards.bank.in",
+      "signals": {},
+      "label": "Testing",
+      "rules": "Testing",
+      "aiVerdict": {
+        "environment": "Testing",
+        "ownership": "LIKELY_ORG",
+        "confidence": 80,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname clearly indicates a Testing environment."
+      },
+      "ai": "Testing",
+      "combined": "Testing"
+    },
+    {
+      "hostname": "sit-core.bank.in",
+      "signals": {},
+      "label": "QA",
+      "rules": "QA",
+      "aiVerdict": {
+        "environment": "UAT",
+        "ownership": "LIKELY_ORG",
+        "confidence": 70,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "System Integration Testing typically falls under the UAT/Testing lifecycle."
+      },
+      "ai": "UAT",
+      "combined": "QA"
+    },
+    {
+      "hostname": "preprod-gw.bank.in",
+      "signals": {},
+      "label": "UAT",
+      "rules": "UAT",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 70,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "Pre-production environments directly mirror and support production operations."
+      },
+      "ai": "Production",
+      "combined": "UAT"
+    },
+    {
+      "hostname": "demo-onboarding.bank.in",
+      "signals": {},
+      "label": "Testing",
+      "rules": "Testing",
+      "aiVerdict": {
+        "environment": "Sandbox",
+        "ownership": "LIKELY_ORG",
+        "confidence": 60,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "Demo environments are usually used for testing or sandbox demonstrations."
+      },
+      "ai": "Sandbox",
+      "combined": "Testing"
+    },
+    {
+      "hostname": "sbx-payments.bank.in",
+      "signals": {},
+      "label": "Sandbox",
+      "rules": "Sandbox",
+      "aiVerdict": {
+        "environment": "Sandbox",
+        "ownership": "LIKELY_ORG",
+        "confidence": 80,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname prefix indicates a sandbox environment."
+      },
+      "ai": "Sandbox",
+      "combined": "Sandbox"
+    },
+    {
+      "hostname": "upi-test.bank.in",
+      "signals": {},
+      "label": "Testing",
+      "rules": "Testing",
+      "aiVerdict": {
+        "environment": "Testing",
+        "ownership": "LIKELY_ORG",
+        "confidence": 40,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname explicitly contains test indicators."
+      },
+      "ai": "Testing",
+      "combined": "Testing"
+    },
+    {
+      "hostname": "uat.bank.in",
+      "signals": {},
+      "label": "UAT",
+      "rules": "UAT",
+      "aiVerdict": {
+        "environment": "UAT",
+        "ownership": "LIKELY_ORG",
+        "confidence": 40,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname indicates user acceptance testing."
+      },
+      "ai": "UAT",
+      "combined": "UAT"
+    },
+    {
+      "hostname": "devapi2.bank.in",
+      "signals": {},
+      "label": "Development",
+      "rules": "Development",
+      "aiVerdict": {
+        "environment": "Development",
+        "ownership": "LIKELY_ORG",
+        "confidence": 40,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname explicitly suggests a development environment."
+      },
+      "ai": "Development",
+      "combined": "Development"
+    },
+    {
+      "hostname": "mock-gateway.bank.in",
+      "signals": {},
+      "label": "Sandbox",
+      "rules": "Sandbox",
+      "aiVerdict": {
+        "environment": "Sandbox",
+        "ownership": "LIKELY_ORG",
+        "confidence": 40,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "The hostname implies a mock gateway used for testing."
+      },
+      "ai": "Sandbox",
+      "combined": "Sandbox"
+    },
+    {
+      "hostname": "staging-api.bank.in",
+      "signals": {
+        "pageTitle": "Swagger UI - Staging",
+        "httpStatus": "200"
+      },
+      "label": "UAT",
+      "rules": "UAT",
+      "aiVerdict": {
+        "environment": "QA",
+        "ownership": "LIKELY_ORG",
+        "confidence": 60,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The staging title and hostname suggest a staging environment."
+      },
+      "ai": "QA",
+      "combined": "UAT"
+    },
+    {
+      "hostname": "netbanking.bank.in",
+      "signals": {
+        "pageTitle": "Net Banking Login",
+        "loginForm": "present",
+        "server": "nginx"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 60,
+        "signals": [
+          "hostname",
+          "loginForm",
+          "pageTitle"
+        ],
+        "reason": "The presence of a login form and netbanking title indicates production."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "www.bank.in",
+      "signals": {
+        "pageTitle": "Home",
+        "httpStatus": "200"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 50,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The root domain homepage indicates the main production site."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "api.bank.in",
+      "signals": {
+        "httpStatus": "401",
+        "server": "nginx"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 40,
+        "signals": [
+          "hostname",
+          "httpStatus"
+        ],
+        "reason": "The primary API endpoint is typically in production."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "cards.bank.in",
+      "signals": {
+        "pageTitle": "Credit Cards"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 50,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The credit cards page title suggests a public production service."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "loans.bank.in",
+      "signals": {
+        "pageTitle": "Personal Loans"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 50,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The personal loans page title indicates a public production service."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "pay.bank.in",
+      "signals": {
+        "pageTitle": "Pay Bills",
+        "loginForm": "present"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 60,
+        "signals": [
+          "hostname",
+          "pageTitle",
+          "loginForm"
+        ],
+        "reason": "The hostname matches the primary domain and handles bill payments."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "acct.bank.in",
+      "signals": {
+        "pageTitle": "My Account",
+        "loginForm": "present"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 60,
+        "signals": [
+          "hostname",
+          "pageTitle",
+          "loginForm"
+        ],
+        "reason": "The hostname matches the primary domain and provides account access."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "status.bank.in",
+      "signals": {
+        "pageTitle": "System Status"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 50,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname matches the primary domain and indicates system status."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "rewards.bank.in",
+      "signals": {
+        "pageTitle": "Rewards Program"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 50,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname matches the primary domain and hosts the rewards program."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "x1.bank.in",
+      "signals": {
+        "pageTitle": "Home Loan Calculator",
+        "httpStatus": "200"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 30,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname matches the primary domain and provides a calculator utility."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "contest.bank.in",
+      "signals": {
+        "pageTitle": "Customer Contest"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 40,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname matches the primary domain and hosts a customer contest."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "latest-offers.bank.in",
+      "signals": {
+        "pageTitle": "Latest Offers"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 40,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname matches the primary domain and displays marketing offers."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "testimonials.bank.in",
+      "signals": {
+        "pageTitle": "Customer Testimonials"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 40,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname matches the primary domain and displays customer testimonials."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "qa-help.bank.in",
+      "signals": {
+        "pageTitle": "Questions and Answers - Help Center"
+      },
+      "label": "Production",
+      "rules": "QA",
+      "aiVerdict": {
+        "environment": "QA",
+        "ownership": "LIKELY_ORG",
+        "confidence": 50,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname explicitly contains qa indicating a quality assurance environment."
+      },
+      "ai": "QA",
+      "combined": "QA"
+    },
+    {
+      "hostname": "beta-rewards.bank.in",
+      "signals": {
+        "pageTitle": "Rewards Beta Programme - Join Now"
+      },
+      "label": "Production",
+      "rules": "Testing",
+      "aiVerdict": {
+        "environment": "Development",
+        "ownership": "LIKELY_ORG",
+        "confidence": 50,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname and title indicate a beta testing program."
+      },
+      "ai": "Development",
+      "combined": "Testing"
+    },
+    {
+      "hostname": "dev-docs.bank.in",
+      "signals": {
+        "pageTitle": "Public Developer Documentation",
+        "httpStatus": "200"
+      },
+      "label": "Production",
+      "rules": "Development",
+      "aiVerdict": {
+        "environment": "Development",
+        "ownership": "LIKELY_ORG",
+        "confidence": 80,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname and page title indicate a public developer documentation site for the organization."
+      },
+      "ai": "Development",
+      "combined": "Development"
+    },
+    {
+      "hostname": "intranet.bank.in",
+      "signals": {
+        "pageTitle": "Employee Intranet",
+        "loginForm": "present"
+      },
+      "label": "Production",
+      "rules": "Development",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 70,
+        "signals": [
+          "hostname",
+          "pageTitle",
+          "loginForm"
+        ],
+        "reason": "The hostname and login form suggest an internal production employee portal."
+      },
+      "ai": "Production",
+      "combined": "Development"
+    },
+    {
+      "hostname": "internal-tools.bank.in",
+      "signals": {
+        "pageTitle": "Staff Tools (Production)",
+        "loginForm": "present"
+      },
+      "label": "Production",
+      "rules": "Development",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 75,
+        "signals": [
+          "hostname",
+          "pageTitle",
+          "loginForm"
+        ],
+        "reason": "The page title explicitly marks this staff tools site as production."
+      },
+      "ai": "Production",
+      "combined": "Development"
+    },
+    {
+      "hostname": "oldportal.bank.in",
+      "signals": {
+        "pageTitle": "Customer Portal (Legacy)",
+        "loginForm": "present"
+      },
+      "label": "Production",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "LIKELY_ORG",
+        "confidence": 60,
+        "signals": [
+          "hostname",
+          "pageTitle"
+        ],
+        "reason": "The hostname and page title indicate a legacy production customer portal."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "portal2.bank.in",
+      "signals": {
+        "pageTitle": "UAT Login - Internal Testing Only",
+        "loginForm": "present"
+      },
+      "label": "UAT",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "UAT",
+        "ownership": "LIKELY_ORG",
+        "confidence": 85,
+        "signals": [
+          "hostname",
+          "pageTitle",
+          "loginForm"
+        ],
+        "reason": "The page title explicitly states it is a UAT login and internal testing environment."
+      },
+      "ai": "UAT",
+      "combined": "UAT"
+    },
+    {
+      "hostname": "new.bank.in",
+      "signals": {
+        "pageTitle": "Staging build - do not use",
+        "heading": "Test environment"
+      },
+      "label": "Testing",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Testing",
+        "ownership": "LIKELY_ORG",
+        "confidence": 80,
+        "signals": [
+          "hostname",
+          "pageTitle",
+          "heading"
+        ],
+        "reason": "The page title and heading indicate a staging and test environment."
+      },
+      "ai": "Testing",
+      "combined": "Testing"
+    },
+    {
+      "hostname": "m2.bank.in",
+      "signals": {
+        "httpStatus": "302",
+        "redirectsTo": "https://uat-mobile.bank.in/login"
+      },
+      "label": "UAT",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "UAT",
+        "ownership": "LIKELY_ORG",
+        "confidence": 75,
+        "signals": [
+          "hostname",
+          "redirectsTo"
+        ],
+        "reason": "The service redirects to a UAT mobile login endpoint."
+      },
+      "ai": "UAT",
+      "combined": "UAT"
+    },
+    {
+      "hostname": "app3.bank.in",
+      "signals": {
+        "pageTitle": "Dev Dashboard",
+        "server": "Werkzeug/2.0.1 Python/3.8.5"
+      },
+      "label": "Development",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Development",
+        "ownership": "LIKELY_ORG",
+        "confidence": 80,
+        "signals": [
+          "hostname",
+          "pageTitle",
+          "server"
+        ],
+        "reason": "The page title mentions Dev Dashboard and the server banner indicates a development stack."
+      },
+      "ai": "Development",
+      "combined": "Development"
+    },
+    {
+      "hostname": "app4.bank.in",
+      "signals": {},
+      "label": "Development",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "UNCERTAIN",
+        "confidence": 10,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "Only the hostname is available with no further context."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    },
+    {
+      "hostname": "v2.bank.in",
+      "signals": {},
+      "label": "UAT",
+      "rules": "Production",
+      "aiVerdict": {
+        "environment": "Production",
+        "ownership": "UNCERTAIN",
+        "confidence": 10,
+        "signals": [
+          "hostname"
+        ],
+        "reason": "Only the hostname is available with no further context."
+      },
+      "ai": "Production",
+      "combined": "Production"
+    }
+  ]
+}
