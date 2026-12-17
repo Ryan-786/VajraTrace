@@ -19,7 +19,7 @@ cp .env.example .env        # then add your GEMINI_API_KEY
 npm start
 ```
 
-Open http://localhost:3000.
+Open https://vajratrace.onrender.com.
 
 | Variable | Required | Purpose |
 |---|---|---|
