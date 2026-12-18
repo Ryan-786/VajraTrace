@@ -13,7 +13,7 @@ data/*
 # Helper scripts and backups used while building
 patch-*.js
 *.bak*
-
+*.zip
 # Logs and OS files
 *.log
 npm-debug.log*

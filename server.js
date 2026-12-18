@@ -107,8 +107,27 @@ async function executeFullPipeline(domain, triggerType = 'MANUAL') {
   return combined;
 }
 
+// Rate limit: ek target par 30 second mein ek hi scan (localhost exempt)
+const SCAN_COOLDOWN_MS = 30 * 1000;
+const lastScanAt = new Map();
+
+function cooldownSeconds(domain) {
+  if (domain === 'localhost') return 0;
+  const wait = SCAN_COOLDOWN_MS - (Date.now() - (lastScanAt.get(domain) || 0));
+  if (wait > 0) return Math.ceil(wait / 1000);
+  lastScanAt.set(domain, Date.now());
+  return 0;
+}
+
 // 1. Main Scan Endpoint (Scope Gate -> Passive Scan -> Drift -> Hybrid Risk -> SOC Alert)
 app.get('/api/scan', scopeGate, async (req, res) => {
+  const wait = cooldownSeconds(req.cleanDomain);
+  if (wait > 0) {
+    return res.status(429).json({
+      status: 'RATE_LIMITED',
+      message: `Rate limit: wait ${wait}s before scanning ${req.cleanDomain} again (protects the target from repeated requests).`
+    });
+  }
   try {
     const fullResult = await executeFullPipeline(req.cleanDomain, 'MANUAL');
     res.json(fullResult);
@@ -181,6 +200,7 @@ app.post('/api/auto-scan/toggle', autoScanGate, (req, res) => {
   }
 
   autoScanTarget = req.cleanDomain;
+  const intervalMs = autoScanTarget === 'localhost' ? 30000 : 5 * 60 * 1000; // real targets: gentle
   autoScanTimer = setInterval(async () => {
     try {
       console.log(`[AUTO-SCAN] Running scheduled passive check on ${autoScanTarget}...`);
@@ -188,13 +208,13 @@ app.post('/api/auto-scan/toggle', autoScanGate, (req, res) => {
     } catch (e) {
       console.error('[AUTO-SCAN] Error:', e.message);
     }
-  }, 30000);
+  }, intervalMs);
 
   res.json({
     enabled: true,
     target: autoScanTarget,
-    intervalSeconds: 30,
-    message: `Automatic passive scan enabled every 30s for ${autoScanTarget}`
+    intervalSeconds: intervalMs / 1000,
+    message: `Automatic passive scan enabled every ${intervalMs / 1000}s for ${autoScanTarget}`
   });
 });
 

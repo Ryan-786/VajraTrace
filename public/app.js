@@ -650,7 +650,7 @@ document.getElementById('autoScanBtn').addEventListener('click', async () => {
   });
   const data = await res.json();
   const btn = document.getElementById('autoScanBtn');
-  btn.textContent = `Auto-Scan (30s): ${data.enabled ? 'ON' : 'OFF'}`;
+  btn.textContent = data.enabled ? `Auto-Scan (${data.intervalSeconds}s): ON` : 'Auto-Scan (30s): OFF';
   showBanner('success', data.message);
 });
 
